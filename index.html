@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a12">
+<title>NEXORA AI — Beyond ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070911;
+  --side:#0c0f1c;
+  --panel:#121626;
+  --panel2:#181e33;
+  --line:rgba(255,255,255,0.08);
+  --text:#f5f7ff;
+  --muted:#8d96b5;
+  --soft:#c4cbe2;
+  --a:#9b8cff;
+  --b:#54d8ee;
+  --c:#d0f477;
+  --pink:#ff83c6;
+  --danger:#ff7c8a;
+  --shadow:0 24px 80px rgba(0,0,0,0.65);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:
+    radial-gradient(circle at 75% -10%, rgba(139, 114, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 15% 110%, rgba(56, 203, 232, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(18, 22, 40, 0.9), var(--bg));
+  color:var(--text);
+  font-family:'Manrope',Arial,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(155,140,255,0.22);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:rgba(155,140,255,0.45)}
+
+.app{height:100vh;display:grid;grid-template-columns:284px minmax(0,1fr);overflow:hidden}
+
+/* Sidebar */
+aside{
+  background:rgba(12, 15, 28, 0.85);
+  border-right:1px solid var(--line);
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  z-index:20;
+  backdrop-filter:blur(28px);
+}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+.brand-symbol{
+  width:40px;height:40px;border-radius:14px;
+  background:linear-gradient(135deg,#a994ff,#56d9ed);
+  color:#0c0f1c;display:grid;place-items:center;
+  font-size:22px;font-weight:900;
+  box-shadow:0 8px 28px rgba(155, 140, 255, 0.4);
+}
+.brand-name{font-size:15px;font-weight:800;letter-spacing:1.6px}
+.brand-name small{display:block;font:9px 'DM Mono';letter-spacing:2px;color:#8c96b8;margin-top:3px}
+
+.new-chat{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  padding:13px;border:1px solid rgba(155, 140, 255, 0.45);border-radius:13px;
+  background:linear-gradient(110deg, rgba(139, 120, 255, 0.2), rgba(78, 204, 227, 0.12));
+  color:#e4e0ff;font-size:11px;font-weight:800;
+  box-shadow:0 4px 20px rgba(0,0,0,0.2);
+  transition:all .22s cubic-bezier(.2,.8,.2,1);
+}
+.new-chat:hover{
+  border-color:#b6a9ff;
+  background:linear-gradient(110deg, rgba(139, 120, 255, 0.35), rgba(78, 204, 227, 0.22));
+  transform:translateY(-1px);
+  box-shadow:0 8px 25px rgba(139, 120, 255, 0.25);
+}
+
+.side-search{margin-top:14px;position:relative}
+.side-search input{
+  width:100%;background:rgba(23, 28, 48, 0.7);
+  border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px 10px 34px;color:white;font-size:11px;outline:none;
+  transition:.2s;
+}
+.side-search input:focus{border-color:#9b8cff;background:rgba(28, 34, 58, 0.9)}
+.side-search span{position:absolute;left:12px;top:9px;color:#7e87a8}
+
+.side-label{font:9px 'DM Mono';letter-spacing:1.8px;color:#6c7699;margin:22px 9px 9px}
+.history{overflow-y:auto;flex:1;min-height:60px;padding-right:2px}
+.history-item{
+  display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+  background:none;border:1px solid transparent;color:#a5aec9;
+  padding:9px 11px;border-radius:10px;font-size:11px;margin-bottom:4px;
+  transition:.18s;
+}
+.history-item:hover,.history-item.active{
+  background:rgba(36, 43, 69, 0.75);color:white;border-color:rgba(255,255,255,0.08);
+}
+.history-item.active{box-shadow:inset 3px 0 0 #9b8cff}
+.history-item .ht{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.history-item .del{opacity:0;border:0;background:none;color:#a6aec8;padding:2px 5px;border-radius:5px}
+.history-item:hover .del{opacity:1}
+.history-item .del:hover{color:var(--danger);background:rgba(255,124,138,0.12)}
+.history-empty{font-size:11px;color:#656f8f;padding:10px}
+
+.sidebar-bottom{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}
+.side-action{
+  border:0;background:transparent;color:#a2abc4;text-align:left;
+  padding:10px 11px;border-radius:10px;font-size:11px;transition:.18s;
+}
+.side-action:hover{background:rgba(36, 43, 69, 0.7);color:#e1dcff;transform:translateX(2px)}
+
+.profile{display:flex;align-items:center;gap:11px;padding:14px 8px 2px;margin-top:9px;border-top:1px solid var(--line)}
+.profile-avatar{
+  width:33px;height:33px;border-radius:11px;
+  background:linear-gradient(135deg,#a994ff,#54d7e9);
+  color:#0c0f1c;display:grid;place-items:center;font-size:13px;font-weight:900;
+}
+.profile b{font-size:11px;letter-spacing:.4px}
+.profile small{display:block;color:#7b85a6;font-size:9px;margin-top:2px}
+
+/* Main Area */
+main{height:100vh;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.topbar{
+  height:66px;flex-shrink:0;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px;background:rgba(10, 13, 24, 0.72);backdrop-filter:blur(24px);z-index:10;
+}
+.top-left,.top-right{display:flex;align-items:center;gap:12px;min-width:0}
+.top-title{font-size:13px;font-weight:800;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode-select{
+  background:rgba(24, 30, 51, 0.85);border:1px solid rgba(155, 140, 255, 0.25);
+  color:#e3e6fa;border-radius:10px;padding:8px 12px;font-size:11px;outline:none;
+  max-width:185px;transition:.2s;
+}
+.mode-select:focus,.mode-select:hover{border-color:#9b8cff}
+.server-state{
+  font:9px 'DM Mono';color:#a3adc9;white-space:nowrap;
+  background:rgba(255,255,255,0.03);border:1px solid var(--line);
+  padding:6px 11px;border-radius:20px;
+}
+.server-state i{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:#d0f477;margin-right:6px;box-shadow:0 0 10px #d0f477;
+}
+.icon-btn{
+  width:35px;height:35px;border:1px solid var(--line);
+  background:rgba(24, 30, 51, 0.8);border-radius:11px;color:#c3cbe6;
+  display:grid;place-items:center;font-size:15px;transition:.2s;
+}
+.icon-btn:hover{border-color:#9b8cff;color:white;background:rgba(155, 140, 255, 0.15)}
+.mobile-menu{display:none}
+
+/* Workspace & Scrolling Fix */
+.workspace{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scroll-behavior:auto;
+  position:relative;
+}
+.content{
+  width:min(900px,calc(100% - 48px));
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  padding:28px 0 40px;
+}
+
+/* Welcome Screen */
+.welcome{margin:auto 0;padding:20px 0 45px}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;font:9px 'DM Mono';
+  letter-spacing:2px;color:#c4bdff;border:1px solid rgba(155, 140, 255, 0.3);
+  background:rgba(133, 118, 255, 0.1);padding:8px 13px;border-radius:30px;
+}
+.hero-kicker i{width:6px;height:6px;border-radius:50%;background:#c3b8ff;box-shadow:0 0 12px #9b8cff}
+.welcome h1{font-size:clamp(40px,6vw,72px);line-height:1.02;letter-spacing:-3.5px;margin:20px 0 16px;font-weight:800}
+.welcome h1 .gradient{
+  background:linear-gradient(95deg,#b5a6ff 5%,#5ee2f5 55%,#d0f477);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.welcome p{max-width:610px;color:#9fa8c7;font-size:13px;line-height:1.85;margin:0}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.hero-pills span{
+  border:1px solid var(--line);background:rgba(21, 26, 44, 0.75);
+  color:#b4bddb;border-radius:30px;padding:7px 12px;font:9px 'DM Mono';
+}
+.hero-pills b{color:#b6aaff;font-weight:600}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:32px 0 12px}
+.section-head span{font:9px 'DM Mono';letter-spacing:1.8px;color:#7f89a8}
+.section-head small{font-size:10px;color:#707b9b}
+
+.prompt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.prompt-card{
+  position:relative;min-height:108px;overflow:hidden;text-align:left;padding:17px;
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(145deg, rgba(26, 32, 54, 0.8), rgba(18, 23, 40, 0.9));
+  transition:all .24s cubic-bezier(.2,.8,.2,1);
+}
+.prompt-card:after{
+  content:"";position:absolute;width:120px;height:120px;border-radius:50%;
+  right:-45px;bottom:-65px;background:var(--glow);filter:blur(8px);opacity:.2;
+}
+.prompt-card:hover{
+  transform:translateY(-3px);border-color:var(--accent);
+  box-shadow:0 14px 36px rgba(0,0,0,0.4);
+}
+.prompt-icon{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:11px;
+  background:var(--tint);color:var(--accent);font-size:16px;margin-bottom:11px;
+}
+.prompt-card b{display:block;font-size:12px;margin-bottom:5px}
+.prompt-card small{display:block;color:#8e98b8;font-size:10px;line-height:1.6}
+
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tool-card{
+  border:1px solid var(--line);background:rgba(20, 25, 43, 0.75);
+  border-radius:13px;padding:13px;min-height:82px;transition:.2s;
+}
+.tool-card:hover{border-color:rgba(155, 140, 255, 0.3);background:rgba(26, 32, 54, 0.9)}
+.tool-card strong{display:block;font-size:11px;color:#e6e9fa}
+.tool-card small{display:block;color:#8791b0;font-size:9.5px;line-height:1.55;margin-top:5px}
+
+/* Messages */
+.messages{display:flex;flex-direction:column;gap:22px;padding:6px 0 24px}
+.message{display:flex;gap:14px;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+.message.user{flex-direction:row-reverse}
+.avatar{
+  width:34px;height:34px;flex:0 0 34px;border-radius:12px;
+  background:linear-gradient(135deg,#a492ff,#54d7e9);
+  color:#0c0f1c;display:grid;place-items:center;font-weight:900;font-size:12px;
+  box-shadow:0 4px 16px rgba(155, 140, 255, 0.3);
+}
+.user .avatar{
+  background:linear-gradient(135deg,#2e3552,#22273d);
+  border:1px solid rgba(255,255,255,0.1);color:#e4e8ff;box-shadow:none;
+}
+.message-body{max-width:calc(100% - 48px);min-width:0}
+.message-meta{font:9px 'DM Mono';letter-spacing:.7px;color:#7c86a6;margin:2px 0 7px}
+.user .message-meta{text-align:right}
+.message-text{
+  font-size:13px;line-height:1.85;color:#eef0ff;
+  overflow-wrap:anywhere;white-space:pre-wrap;
+  background:rgba(20, 25, 43, 0.72);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:14px 18px;
+  border-radius:4px 16px 16px 16px;
+  box-shadow:0 6px 24px rgba(0,0,0,0.2);
+}
+.user .message-text{
+  background:linear-gradient(135deg, rgba(139, 120, 255, 0.22), rgba(56, 203, 232, 0.16));
+  border:1px solid rgba(155, 140, 255, 0.32);
+  padding:12px 17px;
+  border-radius:16px 4px 16px 16px;
+}
+.message-actions{display:flex;gap:7px;margin-top:9px}
+.message-actions button{
+  background:rgba(255,255,255,0.03);border:1px solid var(--line);
+  border-radius:8px;color:#939dbb;padding:5px 10px;font-size:10px;transition:.18s;
+}
+.message-actions button:hover{color:#dad3ff;border-color:#9b8cff;background:rgba(155, 140, 255, 0.12)}
+
+.typing{
+  font:11px 'DM Mono';color:#c3b9ff;
+  background:rgba(20, 25, 43, 0.72);border:1px solid var(--line);
+  padding:12px 16px;border-radius:4px 16px 16px 16px;display:inline-block;
+}
+.typing:after{content:"";animation:dots 1.2s infinite}
+
+/* Floating Scroll-to-bottom button */
+.scroll-down-btn{
+  position:absolute;bottom:145px;right:28px;z-index:15;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(24, 30, 52, 0.92);border:1px solid rgba(155, 140, 255, 0.45);
+  color:#e4e0ff;display:none;place-items:center;font-size:16px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.55);backdrop-filter:blur(12px);
+  transition:.2s;
+}
+.scroll-down-btn.show{display:grid;animation:pop .2s ease}
+.scroll-down-btn:hover{background:#9b8cff;color:#0c0f1c;transform:translateY(-2px)}
+
+/* Composer Area */
+.composer-area{
+  flex-shrink:0;padding:10px 20px 15px;
+  background:linear-gradient(to top, var(--bg) 75%, transparent);
+  z-index:10;
+}
+.composer-wrap{width:min(900px,100%);margin:auto}
+.file-list{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+.file-chip{
+  font-size:10px;color:#d6dcf5;background:rgba(34, 41, 68, 0.9);
+  border:1px solid rgba(155, 140, 255, 0.4);border-radius:9px;padding:6px 10px;
+}
+.composer{
+  background:rgba(21, 26, 45, 0.88);
+  border:1px solid rgba(155, 140, 255, 0.25);
+  border-radius:18px;padding:10px 13px 9px;
+  box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  backdrop-filter:blur(20px);
+  transition:all .22s;
+}
+.composer:focus-within{
+  border-color:#a293ff;
+  box-shadow:0 0 0 3px rgba(155, 140, 255, 0.16), 0 18px 50px rgba(0,0,0,0.6);
+}
+.composer textarea{
+  width:100%;resize:none;min-height:46px;max-height:155px;
+  background:none;border:0;outline:0;color:white;
+  padding:7px 8px;font-size:13px;line-height:1.65;
+}
+.composer textarea::placeholder{color:#7680a1}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.composer-tools{display:flex;gap:4px;flex-wrap:wrap}
+.composer-bottom button{
+  border:0;background:transparent;color:#9ea7c4;
+  padding:7px 10px;border-radius:9px;font-size:10px;transition:.18s;
+}
+.composer-bottom button:hover{color:#ded8ff;background:rgba(255,255,255,0.06)}
+.composer-bottom .send{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,#a895ff,#5ed9eb);
+  color:#0c0f1c;font-size:19px;font-weight:900;border-radius:12px;
+  box-shadow:0 4px 16px rgba(155, 140, 255, 0.35);
+}
+.composer-bottom .send:hover{transform:scale(1.04);filter:brightness(1.08)}
+.composer-bottom .send:disabled{opacity:.45;cursor:wait;transform:none}
+.composer-note{text-align:center;color:#677191;font-size:9.5px;margin-top:8px}
+.composer-note b{color:#9aa5c7;font-weight:600}
+
+/* Modals & Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);
+  opacity:0;background:#1d233b;border:1px solid #8a7fff;border-radius:11px;
+  padding:10px 16px;font-size:11px;transition:.2s;pointer-events:none;
+  z-index:50;box-shadow:var(--shadow);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.backdrop{
+  position:fixed;inset:0;background:rgba(5, 7, 17, 0.78);
+  display:none;place-items:center;z-index:40;padding:18px;backdrop-filter:blur(10px);
+}
+.backdrop.show{display:grid}
+.modal{
+  width:min(510px,100%);background:#151a2d;border:1px solid rgba(155, 140, 255, 0.3);
+  border-radius:20px;padding:24px;box-shadow:var(--shadow);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal h2{font-size:17px;margin:0}
+.modal p{font-size:11px;color:#a2accb;line-height:1.75}
+.modal label{display:block;font:9px 'DM Mono';letter-spacing:1px;color:#9da8c8;margin:15px 0 7px}
+.modal input{
+  width:100%;background:#0c101f;border:1px solid #3a4260;
+  border-radius:10px;padding:11px 13px;color:white;outline:none;font-size:12px;
+}
+.modal input:focus{border-color:#9b8cff}
+.primary{
+  background:linear-gradient(120deg,#a895ff,#5ed9eb);color:#0c0f1c;
+  border:0;border-radius:10px;padding:11px 16px;font-size:11px;font-weight:900;
+}
+.secondary{
+  background:#232942;border:1px solid #3f4769;border-radius:10px;
+  padding:9px 13px;color:#d2d8f0;font-size:11px;
+}
+.tiny{font-size:10px!important;color:#737e9f!important}
+
+/* Mini Game */
+.game-box{width:min(450px,100%)}
+.game-top{display:flex;justify-content:space-between;align-items:center}
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.game-tile{
+  aspect-ratio:1;border:1px solid #49436e;
+  background:linear-gradient(140deg,#232442,#1a2d3d);
+  border-radius:14px;font-size:25px;color:#c5baff;transition:.15s;
+}
+.game-tile:hover{transform:scale(.97);border-color:#9b8cff}
+.game-status{font:11px 'DM Mono';color:#b6c0df}
+.game-tip{font-size:11px;color:#96a1c0;line-height:1.7}
+
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;top:0;bottom:0;left:-290px;width:280px;transition:.23s;box-shadow:20px 0 60px #000b}
+  aside.open{left:0}
+  .mobile-menu{display:grid}
+  .topbar{height:60px;padding:0 12px}
+  .top-title{max-width:110px}
+  .mode-select{max-width:130px}
+  .server-state{display:none}
+  .content{width:calc(100% - 26px);padding:20px 0 30px}
+  .welcome h1{letter-spacing:-2px}
+  .prompt-grid{grid-template-columns:1fr}
+  .tools-grid{grid-template-columns:repeat(2,1fr)}
+  .composer-area{padding:8px 10px 12px}
+  .composer-bottom button{padding:7px 6px}
+  .message-text{font-size:12px}
+  .scroll-down-btn{right:16px;bottom:135px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="sidebar">
+ <div class="brand"><div class="brand-symbol">N</div><div class="brand-name">NEXORA AI<small>YOUR INTELLIGENCE SPACE</small></div></div>
+ <button class="new-chat" id="newChat">✦ <span>Yangi suhbat</span><span style="margin-left:auto">⌘ K</span></button>
+ <div class="side-search"><span>⌕</span><input id="searchChats" placeholder="Suhbatlardan qidirish..."></div>
+ <div class="side-label">SUHBATLAR TARIXI</div><div class="history" id="history"></div>
+ <div class="sidebar-bottom">
+  <button class="side-action" id="openPlay">✧ &nbsp; Brain break — mini o‘yin</button>
+  <button class="side-action" id="exportChat">⇩ &nbsp; Suhbatni yuklab olish</button>
+  <button class="side-action" id="clearHistory">⌫ &nbsp; Tarixni tozalash</button>
+  <button class="side-action" id="settings">⚙ &nbsp; AI ulanish sozlamalari</button>
+ </div>
+ <div class="profile"><div class="profile-avatar">N</div><div><b>NEXORA STUDIO</b><small>Personal AI workspace</small></div></div>
+</aside>
+<main>
+ <header class="topbar"><div class="top-left"><button class="icon-btn mobile-menu" id="menuBtn">☰</button><div class="top-title" id="chatTitle">Yangi suhbat</div>
+ <select class="mode-select" id="mode"><option value="General assistant">✦ Smart assistant</option><option value="Programming">⌘ Coding mode</option><option value="Learning">◉ Learning mode</option><option value="Creative thinking">✳ Creative mode</option><option value="Writing">▤ Writing mode</option><option value="Research">⌕ Research mode</option></select></div>
+ <div class="top-right"><div class="server-state" id="serverState"><i></i> LOCAL SERVER :8001</div><button class="icon-btn" id="topNew" title="Yangi chat">＋</button></div></header>
+ <section class="workspace" id="workspace"><div class="content">
+  <section class="welcome" id="welcome">
+   <div class="hero-kicker"><i></i> NEXT-GENERATION AI WORKSPACE</div>
+   <h1>Think bigger.<br><span class="gradient">Create beyond.</span></h1>
+   <p>Bu shunchaki chat emas. Bu — g‘oyalaringni rivojlantirish, kod yozish, bilim olish va yangi loyihalarni boshlash uchun shaxsiy AI markazing.</p>
+   <div class="hero-pills"><span><b>✦</b> Smart assistant</span><span><b>⌘</b> Developer tools</span><span><b>◉</b> Learning space</span><span><b>✧</b> Creative studio</span></div>
+   <div class="section-head"><span>QAYERDAN BOSHLAYMIZ?</span><small>Birini tanla yoki yozishni boshla ↘</small></div>
+   <div class="prompt-grid">
+    <button class="prompt-card" style="--accent:#b4a6ff;--tint:#a895ff1c;--glow:#a895ff" data-prompt="Men yangi web loyiha yaratmoqchiman. Menga noodatiy, zamonaviy va foydali g‘oya taklif qil, keyin rejasini tuz."><span class="prompt-icon">✧</span><b>Creative Studio</b><small>Yangi loyiha, dizayn va noodatiy g‘oyalar yarat.</small></button>
+    <button class="prompt-card" style="--accent:#64dff0;--tint:#59d7ee1c;--glow:#59d7ee" data-prompt="Men dasturlash bo‘yicha yordam xohlayman. Menga sodda tushuntir, kerak bo‘lsa kod yozib ber."><span class="prompt-icon">⌘</span><b>Developer mode</b><small>Kod yoz, xatolarni top va loyihalarni qur.</small></button>
+    <button class="prompt-card" style="--accent:#d0f477;--tint:#d0f4771c;--glow:#d0f477" data-prompt="Menga biror foydali mavzuni noldan boshlab sodda misollar bilan o‘rgat."><span class="prompt-icon">◉</span><b>Learning space</b><small>Murakkab mavzularni oson va tushunarli o‘rgan.</small></button>
+    <button class="prompt-card" style="--accent:#ff91ca;--tint:#ff83c61c;--glow:#ff83c6" data-prompt="Menda bir fikr bor. Uni professional darajaga olib chiqish uchun yordam ber: "><span class="prompt-icon">✳</span><b>Idea accelerator</b><small>Fikrlaringni rivojlantir va kuchli natijaga aylantir.</small></button>
+   </div>
+   <div class="section-head"><span>ICHKI INSTRUMENTLAR</span><small>Workspace features</small></div>
+   <div class="tools-grid"><div class="tool-card"><strong>⌕ Web search</strong><small>Internet qidiruv rejimi — server.py orqali.</small></div><div class="tool-card"><strong>↥ File input</strong><small>Rasm va kod fayllarni chatga biriktirish.</small></div><div class="tool-card"><strong>◖ Voice input</strong><small>Mikrofon bilan xabar yozish.</small></div><div class="tool-card"><strong>⇧ Voice output</strong><small>AI javoblarini ovozda tinglash.</small></div></div>
+  </section>
+  <div class="messages" id="messages"></div>
+ </div></section>
+ <button class="scroll-down-btn" id="scrollDownBtn" title="Pastga tushish">↓</button>
+ <footer class="composer-area"><div class="composer-wrap"><div class="file-list" id="fileList"></div>
+  <div class="composer"><textarea id="prompt" rows="1" placeholder="NEXORA AI ga nima haqida gaplashamiz?"></textarea>
+   <div class="composer-bottom"><div class="composer-tools"><button id="attach">＋ Fayl</button><button id="voice">◖ Ovoz</button><button id="web">⌕ Web <span id="webLabel">OFF</span></button><button id="readAloud">♫ Ovozli javob</button><input id="files" type="file" multiple hidden></div><div><span id="counter" style="font:9px 'DM Mono';color:#7f89a8;margin-right:7px"></span><button class="send" id="send">↑</button></div></div>
+  </div><div class="composer-note">NEXORA AI — fikrlaring uchun yangi makon. <b>Javoblarni tekshirib oling.</b> · Enter yuboradi</div>
+ </div></footer>
+</main></div>
+<div class="backdrop" id="settingsModal"><div class="modal"><div class="modal-head"><h2>AI serverga ulash</h2><button class="icon-btn" data-close="settingsModal">×</button></div>
+ <p>Lokal yoki masofaviy Python backend manzilini kiriting. Standart manzil: <b>http://127.0.0.1:8001/api/chat</b>.</p>
+ <label>BACKEND API URL</label><input id="endpoint" placeholder="http://127.0.0.1:8001/api/chat">
+ <p class="tiny">server.py ishga tushirilgan bo‘lsa, saytdagi chat to‘g‘ridan-to‘g‘ri Gemini bilan ishlaydi.</p><button class="primary" id="saveEndpoint">Saqlash</button></div></div>
+<div class="backdrop" id="gameModal"><div class="modal game-box"><div class="game-top"><div><div class="hero-kicker">BRAIN BREAK</div><h2 style="margin:9px 0 0">Rangni eslab qol!</h2></div><button class="icon-btn" data-close="gameModal">×</button></div><p>Chiroqlar ketma-ket yonadi. Shu tartibni eslab, kataklarni qayta bos. Kichik tanaffus!</p><div class="game-top"><span class="game-status" id="gameLevel">LEVEL 1</span><button class="secondary" id="startGame">Boshlash</button></div><div class="game-grid" id="gameGrid"></div><div class="game-tip" id="gameTip">Boshlash tugmasini bos. Ranglar ketma-ketligini eslab qolishga harakat qil.</div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DEFAULT_ENDPOINT = "http://127.0.0.1:8001/api/chat";
+const $=s=>document.querySelector(s);
+const app={chats:[],active:null,busy:false,web:false,voiceOut:false,files:[],endpoint:localStorage.getItem("nx_endpoint")||DEFAULT_ENDPOINT};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function notify(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(notify.t);notify.t=setTimeout(()=>el.classList.remove("show"),2300)}
+function persist(){try{localStorage.setItem("nx_chats",JSON.stringify(app.chats.slice(0,60)))}catch(e){notify("Brauzer xotirasi to‘ldi")}}
+function active(){return app.chats.find(c=>c.id===app.active)}
+function createChat(){const c={id:uid(),title:"Yangi suhbat",mode:$("#mode").value,messages:[],updated:Date.now()};app.chats.unshift(c);app.active=c.id;persist();renderHistory();renderChat();$("#prompt").focus();$("#sidebar").classList.remove("open")}
+function renderHistory(){const q=$("#searchChats").value.toLowerCase();const list=$("#history");list.innerHTML="";const matches=app.chats.filter(c=>c.title.toLowerCase().includes(q));if(!matches.length){list.innerHTML='<div class="history-empty">Suhbatlar hozircha yo‘q.</div>';return}matches.forEach(c=>{const row=document.createElement("div");row.className="history-item"+(c.id===app.active?" active":"");const btn=document.createElement("button");btn.className="history-item";btn.style.cssText="padding:0;border:0;background:none;flex:1;min-width:0";btn.innerHTML='<span>◦</span><span class="ht"></span>';btn.querySelector(".ht").textContent=c.title;btn.onclick=()=>{app.active=c.id;$("#mode").value=c.mode||"General assistant";renderHistory();renderChat();$("#sidebar").classList.remove("open")};const del=document.createElement("button");del.className="del";del.textContent="×";del.title="O‘chirish";del.onclick=()=>{app.chats=app.chats.filter(x=>x.id!==c.id);if(app.active===c.id)app.active=app.chats[0]?.id||null;persist();renderHistory();renderChat()};row.append(btn,del);list.append(row)})}
+function renderChat(){const c=active();$("#messages").innerHTML="";$("#welcome").style.display=c&&c.messages.length?"none":"block";$("#chatTitle").textContent=c?.title||"Yangi suhbat";if(c)c.messages.forEach(m=>draw(m.role,m.text,false));scroll(true)}
+
+// Yangilangan aniq va silliq pastga tushish funksiyasi
+function scroll(instant=false){
+  const ws=$("#workspace");
+  if(!ws)return;
+  const go=()=>{
+    ws.scrollTo({
+      top: ws.scrollHeight,
+      behavior: instant ? "auto" : "smooth"
+    });
+  };
+  requestAnimationFrame(()=>{
+    go();
+    setTimeout(go, 60);
+  });
+}
+
+// Tepaga chiqib ketilganda pastga tushish tugmasini ko'rsatish
+$("#workspace").addEventListener("scroll",()=>{
+  const ws=$("#workspace");
+  const isNearBottom = ws.scrollHeight - ws.scrollTop - ws.clientHeight < 140;
+  $("#scrollDownBtn").classList.toggle("show", !isNearBottom);
+});
+$("#scrollDownBtn").onclick=()=>scroll(false);
+
+function draw(role,text,save=true){const box=document.createElement("div");box.className="message "+(role==="user"?"user":"ai");const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"U":"N";const body=document.createElement("div");body.className="message-body";const meta=document.createElement("div");meta.className="message-meta";meta.textContent=role==="user"?"YOU":"NEXORA AI";const content=document.createElement("div");content.className="message-text";content.textContent=text;body.append(meta,content);
+if(role==="ai"){const actions=document.createElement("div");actions.className="message-actions";const copy=document.createElement("button");copy.textContent="▣ Copy";copy.onclick=()=>copyText(text);const speech=document.createElement("button");speech.textContent="♫ Listen";speech.onclick=()=>speak(text);const retry=document.createElement("button");retry.textContent="↻ Qayta so‘rash";retry.onclick=()=>{const c=active();if(c){const lastUser=[...c.messages].reverse().find(x=>x.role==="user");c.messages.pop();persist();renderChat();$("#prompt").value=lastUser?.text||"";send()}};actions.append(copy,speech,retry);body.append(actions)}
+box.append(av,body);$("#messages").append(box);$("#welcome").style.display="none";
+if(save){const c=active();c.messages.push({role,text});if(role==="user"&&c.messages.length===1)c.title=text.slice(0,42)+(text.length>42?"…":"");c.updated=Date.now();app.chats.sort((a,b)=>b.updated-a.updated);persist();renderHistory();$("#chatTitle").textContent=c.title}scroll(false)}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement("textarea");x.value=t;document.body.append(x);x.select();document.execCommand("copy");x.remove()}notify("Nusxa olindi")}
+function speak(t){if(!window.speechSynthesis){notify("Ovozli o‘qish qo‘llanmaydi");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="uz-UZ";speechSynthesis.speak(u)}
+function renderFiles(){const box=$("#fileList");box.innerHTML="";app.files.forEach((f,i)=>{const b=document.createElement("button");b.className="file-chip";b.textContent="📎 "+f.name+" ×";b.onclick=()=>{app.files.splice(i,1);renderFiles()};box.append(b)})}
+async function encodeFile(f){
+  return new Promise(resolve=>{
+    const r=new FileReader();
+    const isText=f.type.startsWith("text/")||/\.(txt|js|jsx|ts|tsx|html|css|json|md|py|csv)$/i.test(f.name);
+    r.onload=()=>resolve({name:f.name,type:f.type||(isText?"text/plain":"application/octet-stream"),size:f.size,content:String(r.result)});
+    r.onerror=()=>resolve({name:f.name,type:f.type,size:f.size,content:""});
+    if(f.size>15*1024*1024){notify(f.name+" 15 MB dan katta");resolve({name:f.name,type:f.type,size:f.size,content:""});return}
+    if(isText)r.readAsText(f);else r.readAsDataURL(f);
+  });
+}
+async function send(){if(app.busy)return;const input=$("#prompt"),message=input.value.trim();if(!message&&!app.files.length)return;if(!active())createChat();const c=active();c.mode=$("#mode").value;input.value="";input.style.height="auto";$("#counter").textContent="";const userLabel=message+(app.files.length?(message?"\n":"")+"["+app.files.map(x=>x.name).join(", ")+"]":"");draw("user",userLabel);const attachments=await Promise.all(app.files.map(encodeFile));app.busy=true;$("#send").disabled=true;const wait=document.createElement("div");wait.className="message ai";wait.id="wait";wait.innerHTML='<div class="avatar">N</div><div class="message-body"><div class="message-meta">NEXORA AI</div><div class="typing">Fikrlayapti</div></div>';$("#messages").append(wait);scroll(false);
+const url=(app.endpoint||DEFAULT_ENDPOINT).trim();
+try{const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,mode:c.mode,session_id:c.id,webSearch:app.web,history:c.messages.slice(0,-1).slice(-30).map(m=>({role:m.role==="ai"?"assistant":"user",content:m.text})),attachments})});if(!res.ok){let problem="Server javobi: "+res.status;try{const err=await res.json();if(err.detail)problem=err.detail}catch(_){}throw new Error(problem);}const data=await res.json();const answer=data.reply||data.text||data.message;if(!answer)throw new Error("Backend JSON javobida reply maydoni yo‘q");$("#wait")?.remove();draw("ai",answer);if(app.voiceOut)speak(answer)}
+catch(e){console.error("Chat fetch xatosi:",e);$("#wait")?.remove();const msg=e instanceof TypeError?"server.py ishlamayapti yoki "+url+" ga ulanib bo‘lmadi. Terminalda uvicorn server:app --host 127.0.0.1 --port 8001 yoniqligini tekshiring.":"Ulanish xatosi: "+e.message;draw("ai",msg)}
+finally{app.busy=false;$("#send").disabled=false;app.files=[];renderFiles();input.focus()}}
+$("#send").onclick=send;$("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("#prompt").addEventListener("input",()=>{$("#counter").textContent=$("#prompt").value.length;$("#prompt").style.height="auto";$("#prompt").style.height=Math.min($("#prompt").scrollHeight,155)+"px"});
+$("#newChat").onclick=createChat;$("#topNew").onclick=createChat;$("#mode").onchange=()=>{if(active()){active().mode=$("#mode").value;persist()}};$("#searchChats").oninput=renderHistory;$("#menuBtn").onclick=()=>$("#sidebar").classList.toggle("open");
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("#prompt").value=b.dataset.prompt;$("#prompt").focus();$("#prompt").dispatchEvent(new Event("input"))});
+$("#attach").onclick=()=>$("#files").click();$("#files").onchange=e=>{app.files.push(...Array.from(e.target.files));renderFiles();e.target.value=""};
+$("#web").onclick=()=>{app.web=!app.web;$("#webLabel").textContent=app.web?"ON":"OFF";$("#web").style.color=app.web?"#bcb0ff":"";notify(app.web?"Web qidiruv rejimi yoqildi":"Web qidiruv o‘chirildi")};
+$("#readAloud").onclick=()=>{app.voiceOut=!app.voiceOut;$("#readAloud").style.color=app.voiceOut?"#bcb0ff":"";notify(app.voiceOut?"Ovozli javob yoqildi":"Ovozli javob o‘chirildi")};
+$("#voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notify("Ovozli kiritish uchun Chrome ishlat");return}const r=new SR();r.lang="uz-UZ";r.onresult=e=>{$("#prompt").value=e.results[0][0].transcript;$("#prompt").dispatchEvent(new Event("input"))};r.onerror=()=>notify("Mikrofon ruxsatini tekshir");r.start();notify("Gapirishing mumkin...")};
+$("#settings").onclick=()=>{$("#endpoint").value=app.endpoint||DEFAULT_ENDPOINT;$("#settingsModal").classList.add("show")};$("#saveEndpoint").onclick=()=>{app.endpoint=($("#endpoint").value||DEFAULT_ENDPOINT).trim();localStorage.setItem("nx_endpoint",app.endpoint);$("#settingsModal").classList.remove("show");$("#serverState").innerHTML="<i></i> SERVER URL SAVED";notify("Sozlama saqlandi")};
+$("#clearHistory").onclick=()=>{if(confirm("Barcha chatlarni o‘chirasanmi?")){app.chats=[];app.active=null;persist();createChat();notify("Tarix tozalandi")}};
+$("#exportChat").onclick=()=>{const c=active();if(!c||!c.messages.length){notify("Yuklab olish uchun suhbat yo‘q");return}const txt=c.messages.map(m=>(m.role==="user"?"SIZ":"NEXORA AI")+":\n"+m.text).join("\n\n----------------\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download=(c.title||"nexora-chat").replace(/[^\w\-]+/g,"_")+".txt";a.click();URL.revokeObjectURL(a.href)};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).classList.remove("show"));document.querySelectorAll(".backdrop").forEach(b=>b.onclick=e=>{if(e.target===b)b.classList.remove("show")});
+let sequence=[],userSeq=[],level=1,accept=false;
+const colors=["#a895ff","#59d7ee","#d0f477","#ff83c6","#ffad70","#7ee0b1","#f47c9b","#8db4ff","#e5d27c"];
+function renderGame(){const g=$("#gameGrid");g.innerHTML="";for(let i=0;i<9;i++){const b=document.createElement("button");b.className="game-tile";b.dataset.i=i;b.textContent="";b.onclick=()=>gameTap(i,b);g.append(b)}}
+function flash(i){const b=$("#gameGrid").children[i];if(!b)return;b.style.background=colors[i];b.style.boxShadow="0 0 28px "+colors[i]+"66";b.textContent="✦";setTimeout(()=>{b.style.background="";b.style.boxShadow="";b.textContent=""},420)}
+async function showSequence(){accept=false;$("#gameTip").textContent="Diqqat bilan kuzat...";for(const n of sequence){flash(n);await new Promise(r=>setTimeout(r,650))}accept=true;userSeq=[];$("#gameTip").textContent="Endi xuddi shu tartibda kataklarni bos!"}
+function startMemory(){sequence=[];level=1;renderGame();nextRound()}
+function nextRound(){sequence.push(Math.floor(Math.random()*9));$("#gameLevel").textContent="LEVEL "+level;showSequence()}
+function gameTap(i,b){if(!accept)return;flash(i);userSeq.push(i);const k=userSeq.length-1;if(userSeq[k]!==sequence[k]){accept=false;$("#gameTip").textContent="Yana bir bor urinib ko‘r! Boshlash tugmasini bos.";return}if(userSeq.length===sequence.length){accept=false;level++;$("#gameTip").textContent="Ajoyib! Keyingi bosqichga tayyorlan.";setTimeout(nextRound,850)}}
+$("#openPlay").onclick=()=>{$("#gameModal").classList.add("show");startMemory()};$("#startGame").onclick=startMemory;
+try{app.chats=JSON.parse(localStorage.getItem("nx_chats")||"[]")}catch(e){app.chats=[]}
+if(app.chats.length){app.active=app.chats[0].id;$("#mode").value=active()?.mode||"General assistant";renderHistory();renderChat()}else createChat();
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();createChat()}if(e.key==="Escape")document.querySelectorAll(".backdrop.show").forEach(m=>m.classList.remove("show"))});
+</script>
+</body></html>
