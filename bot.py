@@ -191,14 +191,16 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
     application.add_handler(MessageHandler(
         filters.PHOTO | filters.VOICE | filters.AUDIO | filters.VIDEO | filters.Document.ALL,
-        handle_media
+        handle_media,
     ))
     return application
+
 
 def main() -> None:
     application = build_application()
     logger.info("NEXORA AI Telegram bot ishga tushmoqda...")
     application.run_polling(drop_pending_updates=True)
+
 
 if __name__ == "__main__":
     main()
