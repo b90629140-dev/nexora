@@ -183,16 +183,17 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
                 os.remove(tmp_path)
             except OSError:
                 logger.warning("Temporary file could not be removed: %s", tmp_path)
-
-    def build_application():
+def build_application():
     application = ApplicationBuilder().token(BOT_TOKEN).build()
     application.add_handler(CommandHandler("start", start_cmd))
     application.add_handler(CommandHandler("clear", clear_cmd))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
-    application.add_handler(MessageHandler(
-        filters.PHOTO | filters.VOICE | filters.AUDIO | filters.VIDEO | filters.Document.ALL,
-        handle_media,
-    ))
+    application.add_handler(
+        MessageHandler(
+            filters.PHOTO | filters.VOICE | filters.AUDIO | filters.VIDEO | filters.Document.ALL,
+            handle_media,
+        )
+    )
     return application
 
 
