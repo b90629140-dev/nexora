@@ -184,7 +184,7 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             except OSError:
                 logger.warning("Temporary file could not be removed: %s", tmp_path)
 
-def main() -> None:
+    def build_application():
     application = ApplicationBuilder().token(BOT_TOKEN).build()
     application.add_handler(CommandHandler("start", start_cmd))
     application.add_handler(CommandHandler("clear", clear_cmd))
@@ -193,6 +193,10 @@ def main() -> None:
         filters.PHOTO | filters.VOICE | filters.AUDIO | filters.VIDEO | filters.Document.ALL,
         handle_media
     ))
+    return application
+
+def main() -> None:
+    application = build_application()
     logger.info("NEXORA AI Telegram bot ishga tushmoqda...")
     application.run_polling(drop_pending_updates=True)
 

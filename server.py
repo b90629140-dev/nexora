@@ -1,16 +1,20 @@
 import asyncio
 import base64
+from contextlib import asynccontextmanager
 import logging
 import os
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+from telegram import Update
+
+from bot import build_application
 
 # .env faylini shu server.py turgan papkadan yuklaydi
 load_dotenv(Path(__file__).with_name(".env"))
@@ -22,7 +26,37 @@ API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 MAX_FILE_BYTES = 15 * 1024 * 1024
 
-app = FastAPI(title="NEXORA AI API", version="1.1.0")
+WEBHOOK_PATH = "/telegram/webhook"
+PUBLIC_URL = os.getenv("RENDER_EXTERNAL_URL", "https://nexora-q5i1.onrender.com").rstrip("/")
+WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "").strip()
+
+bot_app = build_application()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await bot_app.initialize()
+    await bot_app.start()
+
+    webhook_url = f"{PUBLIC_URL}{WEBHOOK_PATH}"
+    kwargs: dict[str, Any] = {
+        "url": webhook_url,
+        "drop_pending_updates": True,
+    }
+    if WEBHOOK_SECRET:
+        kwargs["secret_token"] = WEBHOOK_SECRET
+
+    await bot_app.bot.set_webhook(**kwargs)
+    logger.info("Telegram webhook o'rnatildi: %s", webhook_url)
+
+    try:
+        yield
+    finally:
+        await bot_app.stop()
+        await bot_app.shutdown()
+
+
+app = FastAPI(title="NEXORA AI API", version="1.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -126,6 +160,19 @@ def health():
             else ".env ichida GEMINI_API_KEY topilmadi."
         ),
     }
+
+
+@app.post(WEBHOOK_PATH)
+async def telegram_webhook(request: Request):
+    if WEBHOOK_SECRET:
+        secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+        if secret != WEBHOOK_SECRET:
+            return Response(status_code=403)
+
+    data = await request.json()
+    update = Update.de_json(data, bot_app.bot)
+    await bot_app.process_update(update)
+    return Response(status_code=200)
 
 
 @app.post("/api/chat")
