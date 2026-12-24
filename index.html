@@ -483,9 +483,9 @@ function scroll(instant=false){
     go();
     setTimeout(go, 60);
   });
-}
+} 
 
-// Tepaga chiqib ketilganda pastga tushish tugmasini ko'rsatish
+// Tepaga chiqib ketilganda pastga tushish korsatish 
 $("#workspace").addEventListener("scroll",()=>{
   const ws=$("#workspace");
   const isNearBottom = ws.scrollHeight - ws.scrollTop - ws.clientHeight < 140;
@@ -499,7 +499,7 @@ box.append(av,body);$("#messages").append(box);$("#welcome").style.display="none
 if(save){const c=active();c.messages.push({role,text});if(role==="user"&&c.messages.length===1)c.title=text.slice(0,42)+(text.length>42?"…":"");c.updated=Date.now();app.chats.sort((a,b)=>b.updated-a.updated);persist();renderHistory();$("#chatTitle").textContent=c.title}scroll(false)}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement("textarea");x.value=t;document.body.append(x);x.select();document.execCommand("copy");x.remove()}notify("Nusxa olindi")}
 function speak(t){if(!window.speechSynthesis){notify("Ovozli o‘qish qo‘llanmaydi");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="uz-UZ";speechSynthesis.speak(u)}
-function renderFiles(){const box=$("#fileList");box.innerHTML="";app.files.forEach((f,i)=>{const b=document.createElement("button");b.className="file-chip";b.textContent="📎 "+f.name+" ×";b.onclick=()=>{app.files.splice(i,1);renderFiles()};box.append(b)})}
+function renderFiles(){const box=$("#fileList");box.innerHTML="" ;app.files.forEach((f,i)=>{const b=document.createElement("button");b.className="file-chip";b.textContent="📎 "+f.name+" ×";b.onclick=()=>{app.files.splice(i,1);renderFiles()};box.append(b)})}
 async function encodeFile(f){
   return new Promise(resolve=>{
     const r=new FileReader();
@@ -540,3 +540,4 @@ if(app.chats.length){app.active=app.chats[0].id;$("#mode").value=active()?.mode|
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();createChat()}if(e.key==="Escape")document.querySelectorAll(".backdrop.show").forEach(m=>m.classList.remove("show"))});
 </script>
 </body></html>
+
